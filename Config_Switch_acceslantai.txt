@@ -1,0 +1,427 @@
+! ===================================================================
+! TEMPLATE KONFIGURASI ACCESS SWITCHES (CISCO 2960)
+! Untuk semua switch di lantai
+! ===================================================================
+
+! ===================================================================
+! SW-GD1-LT1 (Switch Gedung 1 Lantai 1)
+! ===================================================================
+
+enable
+configure terminal
+hostname SW-GD1-LT1
+
+vtp mode client
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+! --- UPLINK TO MLS-GD1 (G0/1) TRUNK ---
+interface GigabitEthernet0/1
+ description Uplink to MLS-GD1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,50,99
+ no shutdown
+
+! --- ACCESS PORTS ---
+interface FastEthernet0/1
+ description Rektor PC
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/2
+ description Dekan PC
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/3
+ description Kaprodi PC
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+
+interface GigabitEthernet0/2
+ description AP Hotspot Gedung 1
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ no shutdown
+
+! --- MANAGEMENT VLAN ---
+interface Vlan99
+ ip address 192.168.99.21 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.99.1
+
+spanning-tree mode rapid-pvst
+spanning-tree portfast default
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! SW-GD1-LT2 (Switch Gedung 1 Lantai 2)
+! ===================================================================
+
+enable
+configure terminal
+hostname SW-GD1-LT2
+
+vtp mode client
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-GD1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 30,31,99
+ no shutdown
+
+interface FastEthernet0/1
+ description Staff IT PC
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/2
+ description Staff Pengajaran PC
+ switchport mode access
+ switchport access vlan 31
+ spanning-tree portfast
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.22 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.99.1
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! SW-GD1-LT3 (Switch Gedung 1 Lantai 3)
+! ===================================================================
+
+enable
+configure terminal
+hostname SW-GD1-LT3
+
+vtp mode client
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-GD1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 32,40,99
+ no shutdown
+
+interface FastEthernet0/1
+ description Staff Akademik PC
+ switchport mode access
+ switchport access vlan 32
+ spanning-tree portfast
+ no shutdown
+
+interface GigabitEthernet0/2
+ description AP Kelas Lantai 3
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.23 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.99.1
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! SW-GD1-LT4 (Switch Gedung 1 Lantai 4)
+! ===================================================================
+
+enable
+configure terminal
+hostname SW-GD1-LT4
+
+vtp mode client
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-GD1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 35,40,99
+ no shutdown
+
+interface FastEthernet0/1
+ description Staff CS PC
+ switchport mode access
+ switchport access vlan 35
+ spanning-tree portfast
+ no shutdown
+
+interface GigabitEthernet0/2
+ description AP Kelas Lantai 4
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.24 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.99.1
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! TEMPLATE UNTUK GEDUNG 2, 3, 4, 5
+! Sesuaikan hostname, IP Management, dan VLAN access sesuai tabel
+! ===================================================================
+
+! ===================================================================
+! SW-GD4-LT1 (Contoh untuk Gedung 4 Lantai 1 - Dosen)
+! ===================================================================
+
+enable
+configure terminal
+hostname SW-GD4-LT1
+
+vtp mode client
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-GD4
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 20,31,40,99
+ no shutdown
+
+interface FastEthernet0/1
+ description Dosen PC
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/2
+ description Staff Pengajaran PC
+ switchport mode access
+ switchport access vlan 31
+ spanning-tree portfast
+ no shutdown
+
+interface GigabitEthernet0/2
+ description AP Kelas
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.51 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.99.1
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! SW-GD4-LT3 (Contoh Lantai 3 - Lab)
+! ===================================================================
+
+enable
+configure terminal
+hostname SW-GD4-LT3
+
+vtp mode client
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-GD4
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,41,99
+ no shutdown
+
+interface FastEthernet0/1
+ description Lab PC
+ switchport mode access
+ switchport access vlan 41
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/2
+ description Kelas PC
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+
+interface GigabitEthernet0/2
+ description AP Kelas
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.53 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.99.1
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! PANDUAN KONFIGURASI SWITCH ACCESS LAYER:
+! ===================================================================
+! 1. Semua switch menggunakan VTP mode client (atau transparent)
+! 2. Management IP: 192.168.99.X/24 (X sesuai tabel)
+! 3. Default gateway: 192.168.99.1
+! 4. Uplink ke MLS menggunakan G0/1 mode trunk
+! 5. Access port ke end device menggunakan F0/X mode access
+! 6. Port ke AP menggunakan G0/2 mode access
+! 7. Enable portfast untuk access port
+! 8. Enable SSH untuk remote management
+!
+! DAFTAR IP MANAGEMENT SWITCH PER GEDUNG:
+! Gedung 1: 192.168.99.21-24 (Lantai 1-4)
+! Gedung 2: 192.168.99.31-34 (Lantai 1-4)
+! Gedung 3: 192.168.99.41-44 (Lantai 1-4)
+! Gedung 4: 192.168.99.51-54 (Lantai 1-4)
+! Gedung 5: 192.168.99.61-64 (Lantai 1-4)
+! ===================================================================

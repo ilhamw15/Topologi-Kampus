@@ -1,0 +1,339 @@
+! ===================================================================
+! KONFIGURASI MLS-CORE-1 (CISCO 3560 MULTILAYER SWITCH)
+! Fungsi: Core Distribution, Inter-VLAN Routing, HSRP, STP Root
+! ===================================================================
+
+enable
+configure terminal
+
+! --- HOSTNAME ---
+hostname MLS-CORE-1
+
+! --- ENABLE VTP MODE ---
+vtp mode transparent
+vtp domain CAMPUS
+
+! --- SECURITY ---
+enable secret cisco123
+service password-encryption
+
+! --- BANNER ---
+banner motd #
+====================================
+MLS CORE-1 KAMPUS
+Unauthorized Access is Prohibited
+====================================
+#
+
+! --- CREATE VLANs ---
+vlan 10
+ name VLAN_REKTORAT
+vlan 20
+ name VLAN_DOSEN_GD4
+vlan 21
+ name VLAN_DOSEN_GD5
+vlan 30
+ name VLAN_STAFF_IT
+vlan 31
+ name VLAN_STAFF_PENGAJARAN
+vlan 32
+ name VLAN_STAFF_AKADEMIK
+vlan 33
+ name VLAN_STAFF_LABORAN
+vlan 34
+ name VLAN_STAFF_KEUANGAN
+vlan 35
+ name VLAN_STAFF_CS
+vlan 40
+ name VLAN_MAHASISWA_KELAS
+vlan 41
+ name VLAN_LAB
+vlan 50
+ name VLAN_HOTSPOT
+vlan 99
+ name VLAN_MANAGEMENT
+vlan 100
+ name VLAN_SERVER
+exit
+
+! --- ENABLE IP ROUTING ---
+ip routing
+
+! --- INTERFACE TO ROUTER-CORE (G0/1) ---
+interface GigabitEthernet0/1
+ description Link to ROUTER-CORE
+ no switchport
+ ip address 192.168.254.2 255.255.255.252
+ no shutdown
+
+! --- INTERFACE TO SERVER (G0/2) ---
+interface GigabitEthernet0/2
+ description Link to SERVER
+ switchport mode access
+ switchport access vlan 100
+ spanning-tree portfast
+ no shutdown
+
+! --- ETHERCHANNEL TO MLS-CORE-2 (F0/6) ---
+interface FastEthernet0/6
+ description EtherChannel to MLS-CORE-2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,21,30,31,32,33,34,35,40,41,50,99,100
+ channel-group 1 mode active
+ no shutdown
+
+! --- TRUNK TO MLS-GD1 (F0/1) ---
+interface FastEthernet0/1
+ description Trunk to MLS-GD1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,31,32,35,40,50,99
+ no shutdown
+
+! --- TRUNK TO MLS-GD2 (F0/2) ---
+interface FastEthernet0/2
+ description Trunk to MLS-GD2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,32,40,50,99
+ no shutdown
+
+! --- TRUNK TO MLS-GD3 (F0/3) ---
+interface FastEthernet0/3
+ description Trunk to MLS-GD3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,33,40,50,99
+ no shutdown
+
+! --- TRUNK TO MLS-GD4 (F0/4) ---
+interface FastEthernet0/4
+ description Trunk to MLS-GD4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 20,31,33,40,41,50,99
+ no shutdown
+
+! --- TRUNK TO MLS-GD5 (F0/5) ---
+interface FastEthernet0/5
+ description Trunk to MLS-GD5
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 21,31,34,40,41,50,99
+ no shutdown
+
+! --- SVI VLAN 10 (REKTORAT) with HSRP ---
+interface Vlan10
+ description Gateway VLAN Rektorat
+ ip address 192.168.10.2 255.255.255.0
+ standby 10 ip 192.168.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 20 (DOSEN GD4) with HSRP ---
+interface Vlan20
+ description Gateway VLAN Dosen GD4
+ ip address 192.168.20.2 255.255.255.128
+ standby 20 ip 192.168.20.1
+ standby 20 priority 100
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 21 (DOSEN GD5) with HSRP ---
+interface Vlan21
+ description Gateway VLAN Dosen GD5
+ ip address 192.168.21.2 255.255.255.128
+ standby 21 ip 192.168.21.1
+ standby 21 priority 110
+ standby 21 preempt
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 30 (STAFF IT) with HSRP ---
+interface Vlan30
+ description Gateway VLAN Staff IT
+ ip address 192.168.30.2 255.255.255.240
+ standby 30 ip 192.168.30.1
+ standby 30 priority 100
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 31 (STAFF PENGAJARAN) with HSRP ---
+interface Vlan31
+ description Gateway VLAN Staff Pengajaran
+ ip address 192.168.31.2 255.255.255.240
+ standby 31 ip 192.168.31.1
+ standby 31 priority 110
+ standby 31 preempt
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 32 (STAFF AKADEMIK) with HSRP ---
+interface Vlan32
+ description Gateway VLAN Staff Akademik
+ ip address 192.168.32.2 255.255.255.240
+ standby 32 ip 192.168.32.1
+ standby 32 priority 100
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 33 (STAFF LABORAN) with HSRP ---
+interface Vlan33
+ description Gateway VLAN Staff Laboran
+ ip address 192.168.33.2 255.255.255.224
+ standby 33 ip 192.168.33.1
+ standby 33 priority 110
+ standby 33 preempt
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 34 (STAFF KEUANGAN) with HSRP ---
+interface Vlan34
+ description Gateway VLAN Staff Keuangan
+ ip address 192.168.34.2 255.255.255.248
+ standby 34 ip 192.168.34.1
+ standby 34 priority 100
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 35 (STAFF CS) with HSRP ---
+interface Vlan35
+ description Gateway VLAN Staff CS
+ ip address 192.168.35.2 255.255.255.248
+ standby 35 ip 192.168.35.1
+ standby 35 priority 110
+ standby 35 preempt
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 40 (MAHASISWA) with HSRP ---
+interface Vlan40
+ description Gateway VLAN Mahasiswa
+ ip address 10.10.0.2 255.255.224.0
+ standby 40 ip 10.10.0.1
+ standby 40 priority 100
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 41 (LAB) with HSRP ---
+interface Vlan41
+ description Gateway VLAN Lab
+ ip address 10.10.32.2 255.255.248.0
+ standby 41 ip 10.10.32.1
+ standby 41 priority 110
+ standby 41 preempt
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 50 (HOTSPOT) with HSRP ---
+interface Vlan50
+ description Gateway VLAN Hotspot
+ ip address 172.16.0.2 255.255.240.0
+ standby 50 ip 172.16.0.1
+ standby 50 priority 100
+ ip helper-address 192.168.100.10
+ no shutdown
+
+! --- SVI VLAN 100 (SERVER) with HSRP ---
+interface Vlan100
+ description Gateway VLAN Server
+ ip address 192.168.100.2 255.255.255.0
+ standby 100 ip 192.168.100.1
+ standby 100 priority 110
+ standby 100 preempt
+ no shutdown
+
+! --- SVI VLAN 99 (MANAGEMENT) ---
+interface Vlan99
+ description Management VLAN
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+
+! --- OSPF ROUTING ---
+router ospf 1
+ router-id 2.2.2.2
+ network 192.168.254.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.127 area 0
+ network 192.168.21.0 0.0.0.127 area 0
+ network 192.168.30.0 0.0.0.15 area 0
+ network 192.168.31.0 0.0.0.15 area 0
+ network 192.168.32.0 0.0.0.15 area 0
+ network 192.168.33.0 0.0.0.31 area 0
+ network 192.168.34.0 0.0.0.7 area 0
+ network 192.168.35.0 0.0.0.7 area 0
+ network 10.10.0.0 0.0.31.255 area 0
+ network 172.16.0.0 0.0.15.255 area 0
+ network 192.168.100.0 0.0.0.255 area 0
+
+! --- SPANNING TREE CONFIGURATION ---
+! Set as Root Bridge for odd VLANs
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,21,31,33,35,41,99 priority 4096
+spanning-tree vlan 20,30,32,34,40,50,100 priority 8192
+
+! --- ACCESS CONTROL LISTS (ACL) ---
+! Contoh ACL: Block VLAN 50 (Hotspot) ke VLAN 34 (Keuangan)
+ip access-list extended BLOCK_HOTSPOT_TO_FINANCE
+ deny ip 172.16.0.0 0.0.15.255 192.168.34.0 0.0.0.7
+ permit ip any any
+
+! Apply ACL to VLAN 50
+interface Vlan50
+ ip access-group BLOCK_HOTSPOT_TO_FINANCE out
+
+! ACL: Block VLAN 40 (Mahasiswa) ke VLAN 100 (Server) kecuali DNS/Web
+ip access-list extended LIMIT_STUDENT_TO_SERVER
+ permit udp 10.10.0.0 0.0.31.255 host 192.168.100.10 eq 53
+ permit tcp 10.10.0.0 0.0.31.255 host 192.168.100.10 eq 80
+ permit tcp 10.10.0.0 0.0.31.255 host 192.168.100.10 eq 443
+ deny ip 10.10.0.0 0.0.31.255 192.168.100.0 0.0.0.255
+ permit ip any any
+
+interface Vlan40
+ ip access-group LIMIT_STUDENT_TO_SERVER out
+
+! --- SSH CONFIGURATION ---
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+! --- VTY LINES ---
+line vty 0 15
+ transport input ssh
+ login local
+ exec-timeout 10 0
+
+! --- CONSOLE LINE ---
+line console 0
+ password cisco123
+ login
+ logging synchronous
+
+! --- LOCAL USER ---
+username admin privilege 15 secret Admin123!
+
+! --- SAVE CONFIGURATION ---
+end
+write memory
+
+! ===================================================================
+! VERIFICATION COMMANDS:
+! show vlan brief
+! show ip interface brief
+! show spanning-tree summary
+! show standby brief
+! show etherchannel summary
+! show ip route
+! show ip ospf neighbor
+! ===================================================================

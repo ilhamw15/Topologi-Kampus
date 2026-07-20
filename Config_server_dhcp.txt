@@ -1,0 +1,322 @@
+! ===================================================================
+! KONFIGURASI SERVER-PT (Multi-Service Server)
+! IP Address: 192.168.100.10/24
+! Gateway: 192.168.100.1
+! Services: DNS, DHCP, Web Server, File Server
+! ===================================================================
+
+! ===================================================================
+! KONFIGURASI IP STATIC SERVER
+! ===================================================================
+! Di Cisco Packet Tracer:
+! 1. Klik Server-PT
+! 2. Desktop Tab > IP Configuration
+! 3. Select "Static"
+! 4. IP Address: 192.168.100.10
+! 5. Subnet Mask: 255.255.255.0
+! 6. Default Gateway: 192.168.100.1
+! 7. DNS Server: 192.168.100.10 (pointing to itself)
+
+! ===================================================================
+! KONFIGURASI DHCP SERVER
+! ===================================================================
+! Di Server-PT > Services Tab > DHCP
+
+! --- DHCP POOL: REKTORAT ---
+! Pool Name: REKTORAT
+! Default Gateway: 192.168.10.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.10.11
+! Subnet Mask: 255.255.255.0
+! Max Users: 240
+! Save
+
+! --- DHCP POOL: DOSEN_GD4 ---
+! Pool Name: DOSEN_GD4
+! Default Gateway: 192.168.20.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.20.11
+! Subnet Mask: 255.255.255.128
+! Max Users: 115
+! Save
+
+! --- DHCP POOL: DOSEN_GD5 ---
+! Pool Name: DOSEN_GD5
+! Default Gateway: 192.168.21.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.21.11
+! Subnet Mask: 255.255.255.128
+! Max Users: 115
+! Save
+
+! --- DHCP POOL: STAFF_IT ---
+! Pool Name: STAFF_IT
+! Default Gateway: 192.168.30.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.30.6
+! Subnet Mask: 255.255.255.240
+! Max Users: 10
+! Save
+
+! --- DHCP POOL: STAFF_PENGAJARAN ---
+! Pool Name: STAFF_PENGAJARAN
+! Default Gateway: 192.168.31.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.31.6
+! Subnet Mask: 255.255.255.240
+! Max Users: 10
+! Save
+
+! --- DHCP POOL: STAFF_AKADEMIK ---
+! Pool Name: STAFF_AKADEMIK
+! Default Gateway: 192.168.32.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.32.6
+! Subnet Mask: 255.255.255.240
+! Max Users: 10
+! Save
+
+! --- DHCP POOL: STAFF_LABORAN ---
+! Pool Name: STAFF_LABORAN
+! Default Gateway: 192.168.33.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.33.11
+! Subnet Mask: 255.255.255.224
+! Max Users: 20
+! Save
+
+! --- DHCP POOL: STAFF_KEUANGAN ---
+! Pool Name: STAFF_KEUANGAN
+! Default Gateway: 192.168.34.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.34.4
+! Subnet Mask: 255.255.255.248
+! Max Users: 4
+! Save
+
+! --- DHCP POOL: STAFF_CS ---
+! Pool Name: STAFF_CS
+! Default Gateway: 192.168.35.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 192.168.35.4
+! Subnet Mask: 255.255.255.248
+! Max Users: 4
+! Save
+
+! --- DHCP POOL: MAHASISWA ---
+! Pool Name: MAHASISWA
+! Default Gateway: 10.10.0.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 10.10.0.101
+! Subnet Mask: 255.255.224.0
+! Max Users: 8000
+! Save
+
+! --- DHCP POOL: LAB ---
+! Pool Name: LAB
+! Default Gateway: 10.10.32.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 10.10.32.51
+! Subnet Mask: 255.255.248.0
+! Max Users: 2000
+! Save
+
+! --- DHCP POOL: HOTSPOT ---
+! Pool Name: HOTSPOT
+! Default Gateway: 172.16.0.1
+! DNS Server: 192.168.100.10
+! Start IP Address: 172.16.0.101
+! Subnet Mask: 255.255.240.0
+! Max Users: 4000
+! Save
+
+! ===================================================================
+! KONFIGURASI DNS SERVER
+! ===================================================================
+! Di Server-PT > Services Tab > DNS
+
+! DNS Service: ON
+
+! --- DNS RECORDS ---
+! Name: www.kampus.ac.id
+! Type: A Record
+! Address: 192.168.100.10
+! Add
+
+! Name: mail.kampus.ac.id
+! Type: A Record
+! Address: 192.168.100.10
+! Add
+
+! Name: file.kampus.ac.id
+! Type: A Record
+! Address: 192.168.100.10
+! Add
+
+! Name: portal.kampus.ac.id
+! Type: A Record
+! Address: 192.168.100.10
+! Add
+
+! Name: elearning.kampus.ac.id
+! Type: A Record
+! Address: 192.168.100.10
+! Add
+
+! ===================================================================
+! KONFIGURASI HTTP/HTTPS WEB SERVER
+! ===================================================================
+! Di Server-PT > Services Tab > HTTP
+
+! HTTP Service: ON
+! HTTPS Service: ON
+
+! --- Edit index.html ---
+<html>
+<head>
+<title>Portal Kampus</title>
+</head>
+<body>
+<h1>Selamat Datang di Portal Kampus</h1>
+<h2>Sistem Informasi Akademik</h2>
+<p>Server: 192.168.100.10</p>
+<ul>
+  <li><a href="#">Portal Mahasiswa</a></li>
+  <li><a href="#">Portal Dosen</a></li>
+  <li><a href="#">Sistem Akademik</a></li>
+  <li><a href="#">E-Learning</a></li>
+  <li><a href="#">Perpustakaan Digital</a></li>
+</ul>
+<hr>
+<p>Copyright &copy; 2026 Kampus</p>
+</body>
+</html>
+
+! Save
+
+! ===================================================================
+! KONFIGURASI FTP FILE SERVER
+! ===================================================================
+! Di Server-PT > Services Tab > FTP
+
+! FTP Service: ON
+
+! --- User Accounts ---
+! Username: admin
+! Password: admin123
+! Permission: RWDNL (Read, Write, Delete, reName, List)
+! Add
+
+! Username: dosen
+! Password: dosen123
+! Permission: RWL
+! Add
+
+! Username: mahasiswa
+! Password: mhs123
+! Permission: RL
+! Add
+
+! ===================================================================
+! KONFIGURASI EMAIL SERVER (Optional)
+! ===================================================================
+! Di Server-PT > Services Tab > Email
+
+! Email Service: ON
+! Domain Name: kampus.ac.id
+
+! --- User Email Accounts ---
+! User: rektor
+! Password: rektor123
+! Add
+
+! User: dekan
+! Password: dekan123
+! Add
+
+! User: admin
+! Password: admin123
+! Add
+
+! ===================================================================
+! KONFIGURASI NTP SERVER (Optional)
+! ===================================================================
+! Di Server-PT > Services Tab > NTP
+
+! NTP Service: ON
+
+! ===================================================================
+! KONFIGURASI SYSLOG SERVER (Optional - untuk logging)
+! ===================================================================
+! Di Server-PT > Services Tab > Syslog
+
+! Syslog Service: ON
+
+! ===================================================================
+! VERIFIKASI SERVER
+! ===================================================================
+! Dari PC Client (setelah mendapat IP dari DHCP):
+!
+! 1. Test DHCP:
+!    - Set PC to DHCP
+!    - Verify IP address obtained
+!
+! 2. Test DNS:
+!    - Command Prompt: nslookup www.kampus.ac.id
+!    - Should resolve to 192.168.100.10
+!
+! 3. Test Web Server:
+!    - Web Browser: http://192.168.100.10
+!    - atau: http://www.kampus.ac.id
+!    - Should display Portal Kampus page
+!
+! 4. Test Connectivity:
+!    - ping 192.168.100.10
+!    - ping www.kampus.ac.id
+!
+! 5. Test FTP:
+!    - FTP Client > 192.168.100.10
+!    - Login dengan username/password
+!    - Upload/Download file
+!
+! ===================================================================
+
+! ===================================================================
+! KONFIGURASI ALTERNATIF: DHCP di ROUTER-CORE (Optional)
+! ===================================================================
+! Jika ingin menggunakan Router sebagai DHCP Server
+! (Alternatif dari Server DHCP)
+
+! Router(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.10
+! Router(config)# ip dhcp excluded-address 10.10.0.1 10.10.0.100
+! 
+! Router(config)# ip dhcp pool REKTORAT
+! Router(dhcp-config)# network 192.168.10.0 255.255.255.0
+! Router(dhcp-config)# default-router 192.168.10.1
+! Router(dhcp-config)# dns-server 192.168.100.10
+! Router(dhcp-config)# domain-name kampus.ac.id
+! Router(dhcp-config)# exit
+!
+! Router(config)# ip dhcp pool MAHASISWA
+! Router(dhcp-config)# network 10.10.0.0 255.255.224.0
+! Router(dhcp-config)# default-router 10.10.0.1
+! Router(dhcp-config)# dns-server 192.168.100.10
+! Router(dhcp-config)# domain-name kampus.ac.id
+! Router(dhcp-config)# exit
+!
+! (Ulangi untuk semua pool lainnya)
+
+! ===================================================================
+! SUMMARY KONFIGURASI SERVER:
+! ===================================================================
+! 1. IP Static: 192.168.100.10/24
+! 2. Gateway: 192.168.100.1
+! 3. DHCP: 12 Pools untuk semua VLAN
+! 4. DNS: A Records untuk services
+! 5. HTTP/HTTPS: Web Portal aktif
+! 6. FTP: File sharing dengan user management
+! 7. Email: Optional untuk komunikasi internal
+! 
+! Server ini melayani seluruh jaringan kampus dengan high availability
+! melalui HSRP di gateway (MLS-CORE-1 & MLS-CORE-2)
+! ===================================================================

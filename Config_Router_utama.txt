@@ -1,0 +1,125 @@
+! ===================================================================
+! KONFIGURASI ROUTER-CORE (CISCO 2911)
+! Fungsi: Gateway utama, NAT, Routing, Dual ISP
+! ===================================================================
+
+enable
+configure terminal
+
+! --- HOSTNAME ---
+hostname ROUTER-CORE
+
+! --- SECURITY ---
+enable secret cisco123
+service password-encryption
+
+! --- BANNER ---
+banner motd #
+====================================
+ROUTER CORE KAMPUS
+Unauthorized Access is Prohibited
+====================================
+#
+
+! --- INTERFACE TO ISP-1 (Serial 0/0/0) ---
+interface Serial0/0/0
+ description Link to ISP-1 Primary
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+
+! --- INTERFACE TO ISP-2 (Serial 0/0/1) ---
+interface Serial0/0/1
+ description Link to ISP-2 Backup
+ ip address 198.51.100.2 255.255.255.252
+ ip nat outside
+ no shutdown
+
+! --- INTERFACE TO MLS-CORE-1 (GigabitEthernet 0/1) ---
+interface GigabitEthernet0/1
+ description Link to MLS-CORE-1
+ ip address 192.168.254.1 255.255.255.252
+ ip nat inside
+ no shutdown
+
+! --- INTERFACE TO MLS-CORE-2 (GigabitEthernet 0/2) ---
+interface GigabitEthernet0/2
+ description Link to MLS-CORE-2
+ ip address 192.168.254.5 255.255.255.252
+ ip nat inside
+ no shutdown
+
+! --- LOOPBACK INTERFACE (Router ID) ---
+interface Loopback0
+ description Router ID for OSPF
+ ip address 1.1.1.1 255.255.255.255
+
+! --- NAT CONFIGURATION ---
+! Define NAT Pool for PAT
+ip nat pool CAMPUS-NAT 203.0.113.2 203.0.113.2 netmask 255.255.255.252
+
+! Access List for Internal Networks
+access-list 1 permit 192.168.0.0 0.0.255.255
+access-list 1 permit 10.10.0.0 0.0.31.255
+access-list 1 permit 172.16.0.0 0.0.15.255
+
+! NAT Overload (PAT)
+ip nat inside source list 1 interface Serial0/0/0 overload
+
+! --- STATIC ROUTES (Dual ISP) ---
+! Primary Route via ISP-1
+ip route 0.0.0.0 0.0.0.0 203.0.113.1 10
+
+! Backup Route via ISP-2 (higher AD)
+ip route 0.0.0.0 0.0.0.0 198.51.100.1 20
+
+! --- OSPF ROUTING ---
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.254.0 0.0.0.3 area 0
+ network 192.168.254.4 0.0.0.3 area 0
+ network 1.1.1.1 0.0.0.0 area 0
+ default-information originate
+
+! --- DHCP RELAY (Helper Address) ---
+! Akan dikonfigurasi di MLS untuk forward ke Server
+! Router hanya melakukan routing
+
+! --- SSH CONFIGURATION ---
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+
+! --- VTY LINES (Remote Access) ---
+line vty 0 4
+ transport input ssh
+ login local
+ exec-timeout 10 0
+
+! --- CONSOLE LINE ---
+line console 0
+ password cisco123
+ login
+ exec-timeout 5 0
+ logging synchronous
+
+! --- LOCAL USER ---
+username admin privilege 15 secret Admin123!
+
+! --- SAVE CONFIGURATION ---
+end
+write memory
+
+! ===================================================================
+! VERIFICATION COMMANDS:
+! show ip interface brief
+! show ip route
+! show ip nat translations
+! show ip ospf neighbor
+! show ip ssh
+! ping 203.0.113.1 (test ISP-1)
+! ping 198.51.100.1 (test ISP-2)
+! ===================================================================

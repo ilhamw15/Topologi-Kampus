@@ -1,0 +1,602 @@
+! ===================================================================
+! KONFIGURASI MLS-GD1 (MULTILAYER SWITCH GEDUNG 1 - REKTORAT)
+! ===================================================================
+
+enable
+configure terminal
+hostname MLS-GD1
+
+vtp mode transparent
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+! --- CREATE VLANs ---
+vlan 10
+ name VLAN_REKTORAT
+vlan 30
+ name VLAN_STAFF_IT
+vlan 31
+ name VLAN_STAFF_PENGAJARAN
+vlan 32
+ name VLAN_STAFF_AKADEMIK
+vlan 35
+ name VLAN_STAFF_CS
+vlan 40
+ name VLAN_MAHASISWA_KELAS
+vlan 50
+ name VLAN_HOTSPOT
+vlan 99
+ name VLAN_MANAGEMENT
+exit
+
+ip routing
+
+! --- UPLINK TO MLS-CORE-1 (G0/1) ---
+interface GigabitEthernet0/1
+ description Uplink to MLS-CORE-1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,31,32,35,40,50,99
+ no shutdown
+
+! --- UPLINK TO MLS-CORE-2 (G0/2) ---
+interface GigabitEthernet0/2
+ description Uplink to MLS-CORE-2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,31,32,35,40,50,99
+ no shutdown
+
+! --- DOWNLINK TO SW-GD1-LT1 (F0/1) ---
+interface FastEthernet0/1
+ description To SW-GD1-LT1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,50,99
+ no shutdown
+
+! --- DOWNLINK TO SW-GD1-LT2 (F0/2) ---
+interface FastEthernet0/2
+ description To SW-GD1-LT2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 30,31,99
+ no shutdown
+
+! --- DOWNLINK TO SW-GD1-LT3 (F0/3) ---
+interface FastEthernet0/3
+ description To SW-GD1-LT3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 32,40,99
+ no shutdown
+
+! --- DOWNLINK TO SW-GD1-LT4 (F0/4) ---
+interface FastEthernet0/4
+ description To SW-GD1-LT4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 35,40,99
+ no shutdown
+
+! --- SVI INTERFACES ---
+interface Vlan10
+ ip address 192.168.10.254 255.255.255.0
+ no shutdown
+
+interface Vlan30
+ ip address 192.168.30.254 255.255.255.240
+ no shutdown
+
+interface Vlan32
+ ip address 192.168.32.254 255.255.255.240
+ no shutdown
+
+interface Vlan35
+ ip address 192.168.35.254 255.255.255.248
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.11 255.255.255.0
+ no shutdown
+
+! Default route to Core
+ip route 0.0.0.0 0.0.0.0 192.168.99.2
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! KONFIGURASI MLS-GD2 (MULTILAYER SWITCH GEDUNG 2)
+! ===================================================================
+
+enable
+configure terminal
+hostname MLS-GD2
+
+vtp mode transparent
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+vlan 31
+ name VLAN_STAFF_PENGAJARAN
+vlan 32
+ name VLAN_STAFF_AKADEMIK
+vlan 40
+ name VLAN_MAHASISWA_KELAS
+vlan 50
+ name VLAN_HOTSPOT
+vlan 99
+ name VLAN_MANAGEMENT
+exit
+
+ip routing
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-CORE-1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,32,40,50,99
+ no shutdown
+
+interface GigabitEthernet0/2
+ description Uplink to MLS-CORE-2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,32,40,50,99
+ no shutdown
+
+interface FastEthernet0/1
+ description To SW-GD2-LT1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,40,99
+ no shutdown
+
+interface FastEthernet0/2
+ description To SW-GD2-LT2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,40,99
+ no shutdown
+
+interface FastEthernet0/3
+ description To SW-GD2-LT3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,99
+ no shutdown
+
+interface FastEthernet0/4
+ description To SW-GD2-LT4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 50,99
+ no shutdown
+
+interface Vlan31
+ ip address 192.168.31.254 255.255.255.240
+ no shutdown
+
+interface Vlan32
+ ip address 192.168.32.253 255.255.255.240
+ no shutdown
+
+interface Vlan40
+ ip address 10.10.0.254 255.255.224.0
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.12 255.255.255.0
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 192.168.99.2
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! KONFIGURASI MLS-GD3 (MULTILAYER SWITCH GEDUNG 3)
+! ===================================================================
+
+enable
+configure terminal
+hostname MLS-GD3
+
+vtp mode transparent
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+vlan 31
+ name VLAN_STAFF_PENGAJARAN
+vlan 33
+ name VLAN_STAFF_LABORAN
+vlan 40
+ name VLAN_MAHASISWA_KELAS
+vlan 50
+ name VLAN_HOTSPOT
+vlan 99
+ name VLAN_MANAGEMENT
+exit
+
+ip routing
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-CORE-1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,33,40,50,99
+ no shutdown
+
+interface GigabitEthernet0/2
+ description Uplink to MLS-CORE-2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,33,40,50,99
+ no shutdown
+
+interface FastEthernet0/1
+ description To SW-GD3-LT1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 50,99
+ no shutdown
+
+interface FastEthernet0/2
+ description To SW-GD3-LT2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 31,40,99
+ no shutdown
+
+interface FastEthernet0/3
+ description To SW-GD3-LT3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,99
+ no shutdown
+
+interface FastEthernet0/4
+ description To SW-GD3-LT4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 33,40,99
+ no shutdown
+
+interface Vlan31
+ ip address 192.168.31.253 255.255.255.240
+ no shutdown
+
+interface Vlan33
+ ip address 192.168.33.254 255.255.255.224
+ no shutdown
+
+interface Vlan40
+ ip address 10.10.0.253 255.255.224.0
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.13 255.255.255.0
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 192.168.99.2
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! KONFIGURASI MLS-GD4 (MULTILAYER SWITCH GEDUNG 4 - DOSEN)
+! ===================================================================
+
+enable
+configure terminal
+hostname MLS-GD4
+
+vtp mode transparent
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+vlan 20
+ name VLAN_DOSEN_GD4
+vlan 31
+ name VLAN_STAFF_PENGAJARAN
+vlan 33
+ name VLAN_STAFF_LABORAN
+vlan 40
+ name VLAN_MAHASISWA_KELAS
+vlan 41
+ name VLAN_LAB
+vlan 50
+ name VLAN_HOTSPOT
+vlan 99
+ name VLAN_MANAGEMENT
+exit
+
+ip routing
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-CORE-1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 20,31,33,40,41,50,99
+ no shutdown
+
+interface GigabitEthernet0/2
+ description Uplink to MLS-CORE-2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 20,31,33,40,41,50,99
+ no shutdown
+
+interface FastEthernet0/1
+ description To SW-GD4-LT1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 20,31,40,99
+ no shutdown
+
+interface FastEthernet0/2
+ description To SW-GD4-LT2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 33,40,99
+ no shutdown
+
+interface FastEthernet0/3
+ description To SW-GD4-LT3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,41,99
+ no shutdown
+
+interface FastEthernet0/4
+ description To SW-GD4-LT4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 50,99
+ no shutdown
+
+interface Vlan20
+ ip address 192.168.20.254 255.255.255.128
+ no shutdown
+
+interface Vlan31
+ ip address 192.168.31.252 255.255.255.240
+ no shutdown
+
+interface Vlan33
+ ip address 192.168.33.253 255.255.255.224
+ no shutdown
+
+interface Vlan41
+ ip address 10.10.32.254 255.255.248.0
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.14 255.255.255.0
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 192.168.99.2
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
+
+! ===================================================================
+! KONFIGURASI MLS-GD5 (MULTILAYER SWITCH GEDUNG 5 - DOSEN)
+! ===================================================================
+
+enable
+configure terminal
+hostname MLS-GD5
+
+vtp mode transparent
+vtp domain CAMPUS
+
+enable secret cisco123
+service password-encryption
+
+vlan 21
+ name VLAN_DOSEN_GD5
+vlan 31
+ name VLAN_STAFF_PENGAJARAN
+vlan 34
+ name VLAN_STAFF_KEUANGAN
+vlan 40
+ name VLAN_MAHASISWA_KELAS
+vlan 41
+ name VLAN_LAB
+vlan 99
+ name VLAN_MANAGEMENT
+exit
+
+ip routing
+
+interface GigabitEthernet0/1
+ description Uplink to MLS-CORE-1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 21,31,34,40,41,99
+ no shutdown
+
+interface GigabitEthernet0/2
+ description Uplink to MLS-CORE-2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 21,31,34,40,41,99
+ no shutdown
+
+interface FastEthernet0/1
+ description To SW-GD5-LT1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 21,31,40,99
+ no shutdown
+
+interface FastEthernet0/2
+ description To SW-GD5-LT2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 34,40,99
+ no shutdown
+
+interface FastEthernet0/3
+ description To SW-GD5-LT3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,41,99
+ no shutdown
+
+interface FastEthernet0/4
+ description To SW-GD5-LT4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,41,99
+ no shutdown
+
+interface Vlan21
+ ip address 192.168.21.254 255.255.255.128
+ no shutdown
+
+interface Vlan31
+ ip address 192.168.31.251 255.255.255.240
+ no shutdown
+
+interface Vlan34
+ ip address 192.168.34.254 255.255.255.248
+ no shutdown
+
+interface Vlan41
+ ip address 10.10.32.253 255.255.248.0
+ no shutdown
+
+interface Vlan99
+ ip address 192.168.99.15 255.255.255.0
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 192.168.99.2
+
+spanning-tree mode rapid-pvst
+
+ip domain-name campus.ac.id
+crypto key generate rsa
+1024
+ip ssh version 2
+
+username admin privilege 15 secret Admin123!
+
+line vty 0 15
+ transport input ssh
+ login local
+
+line console 0
+ password cisco123
+ login
+
+end
+write memory
